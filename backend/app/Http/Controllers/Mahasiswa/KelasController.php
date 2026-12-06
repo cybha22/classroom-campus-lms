@@ -28,6 +28,10 @@ class KelasController extends Controller
 
     public function forum(Request $request, int $kelasId): JsonResponse
     {
+        if (!$request->user()->kelas()->where('kelas.id', $kelasId)->exists()) {
+            return response()->json(['message' => 'Anda bukan anggota kelas ini'], 403);
+        }
+
         $posts = ForumPost::where('kelas_id', $kelasId)
             ->orderByDesc('created_at')
             ->paginate(15);
@@ -64,6 +68,10 @@ class KelasController extends Controller
 
     public function silabus(Request $request, int $kelasId): JsonResponse
     {
+        if (!$request->user()->kelas()->where('kelas.id', $kelasId)->exists()) {
+            return response()->json(['message' => 'Anda bukan anggota kelas ini'], 403);
+        }
+
         $kelas = Kelas::findOrFail($kelasId);
 
         $silabus = $kelas->silabus()
@@ -90,6 +98,10 @@ class KelasController extends Controller
 
     public function mahasiswaList(Request $request, int $kelasId): JsonResponse
     {
+        if (!$request->user()->kelas()->where('kelas.id', $kelasId)->exists()) {
+            return response()->json(['message' => 'Anda bukan anggota kelas ini'], 403);
+        }
+
         $kelas = Kelas::with(['dosen', 'mahasiswa'])->findOrFail($kelasId);
         $pertemuanIds = \App\Models\Pertemuan::where('kelas_id', $kelasId)->pluck('id');
         $totalPertemuan = $pertemuanIds->count();
